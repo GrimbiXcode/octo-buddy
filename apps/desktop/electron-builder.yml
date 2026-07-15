@@ -1,0 +1,26 @@
+appId: com.octobuddy.app
+productName: Octo Buddy
+directories:
+  buildResources: build
+files:
+  - "!**/.vscode/*"
+  - "!src/*"
+  - "!electron.vite.config.{js,ts,mjs,cjs}"
+  - "!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc,.editorconfig}"
+  - "!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}"
+asarUnpack:
+  - resources/**
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSMicrophoneUsageDescription: "Octo Buddy benoetigt Mikrofonzugriff, um Meetings zu transkribieren."
+    NSScreenCaptureDescription: "Octo Buddy benoetigt diese Berechtigung ausschliesslich, um System-Audio (nicht das Bild) waehrend Meetings mitzuschneiden."
+win:
+  target: nsis
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Office
