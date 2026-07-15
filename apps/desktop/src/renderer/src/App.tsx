@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AudioSpikeTest } from "./app/AudioSpikeTest";
 
 type Screen = "live" | "library" | "settings";
 
@@ -35,8 +36,14 @@ export function App(): JSX.Element {
         ))}
       </nav>
       <main style={{ flex: 1, padding: 24 }}>
-        <p>Aktueller Screen: {screen}</p>
-        <p style={{ color: "#888" }}>Wird in den kommenden Meilensteinen implementiert.</p>
+        {screen === "live" ? (
+          <AudioSpikeTest />
+        ) : (
+          <>
+            <p>Aktueller Screen: {screen}</p>
+            <p style={{ color: "#888" }}>Wird in den kommenden Meilensteinen implementiert.</p>
+          </>
+        )}
       </main>
     </div>
   );
