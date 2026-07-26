@@ -16,7 +16,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     NSMicrophoneUsageDescription: "Octo Buddy benoetigt Mikrofonzugriff, um Meetings zu transkribieren."
-    NSScreenCaptureDescription: "Octo Buddy benoetigt diese Berechtigung ausschliesslich, um System-Audio (nicht das Bild) waehrend Meetings mitzuschneiden."
+    NSAudioCaptureUsageDescription: "Octo Buddy benoetigt diese Berechtigung ausschliesslich, um System-Audio (nicht das Bild) waehrend Meetings mitzuschneiden."
 win:
   target: nsis
 linux:

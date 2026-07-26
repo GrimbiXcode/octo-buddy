@@ -1,17 +1,14 @@
 import { app, BrowserWindow } from "electron";
 import { electronApp, optimizer } from "@electron-toolkit/utils";
 import { createMainWindow } from "./window.js";
-import { registerLoopbackSessionHandler } from "./audio/loopback-session-handler.js";
 import { registerAudioSpikeIpc } from "./ipc/audio-spike.ipc.js";
 
-// Must run before app.whenReady(): enables macOS system-audio loopback via
-// setDisplayMediaRequestHandler. Flag names have moved across Electron/macOS
-// releases (Core Audio process taps on macOS 15+, ScreenCaptureKit fallback
-// on macOS 14.2+) -- verify against the pinned Electron version during the
-// M1 manual per-platform test before relying on this in production.
-if (process.platform === "darwin") {
-  app.commandLine.appendSwitch("enable-features", "MacLoopbackAudioForScreenShare");
-}
+// System-audio-loopback capture (registerLoopbackSessionHandler in
+// audio/loopback-session-handler.ts, plus the MacLoopbackAudioForScreenShare/
+// MacSckSystemAudioLoopbackOverride Chromium flags) is de-scoped for now --
+// blocked by a macOS TCC/code-signing issue, see README.md M1 status. The
+// implementation is kept for when that's revisited; M1 currently only
+// exercises mic capture.
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId("com.octobuddy.app");
@@ -20,7 +17,6 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window);
   });
 
-  registerLoopbackSessionHandler();
   registerAudioSpikeIpc();
 
   createMainWindow();

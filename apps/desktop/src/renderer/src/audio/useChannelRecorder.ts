@@ -8,7 +8,7 @@ export interface ChannelRecorderState {
   isRecording: boolean;
   error: string | null;
   start: () => Promise<void>;
-  stop: () => void;
+  stop: () => Promise<void>;
 }
 
 /**
@@ -26,6 +26,12 @@ export function useChannelRecorder(
   const [error, setError] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  // Chunks are sent to the main process asynchronously from ondataavailable;
+  // this chains them so stop() can wait for the last (post-recorder.stop())
+  // chunk to actually finish sending before the caller closes the file on
+  // the main-process side -- otherwise a short recording's only chunk can
+  // race the IPC "stop" call and be dropped.
+  const lastChunkSentRef = useRef<Promise<void>>(Promise.resolve());
 
   const start = useCallback(async () => {
     setError(null);
@@ -34,11 +40,17 @@ export function useChannelRecorder(
       streamRef.current = stream;
 
       const recorder = new MediaRecorder(stream, { mimeType: "audio/webm;codecs=opus" });
-      recorder.ondataavailable = async (event: BlobEvent) => {
+      recorder.ondataavailable = (event: BlobEvent) => {
         if (event.data.size === 0) return;
-        const data = await event.data.arrayBuffer();
-        chunkIndexTracker.next(channel);
-        await window.api.audioSpike.chunk(channel, data);
+        lastChunkSentRef.current = lastChunkSentRef.current.then(async () => {
+          const data = await event.data.arrayBuffer();
+          chunkIndexTracker.next(channel);
+          await window.api.audioSpike.chunk(data);
+        });
+      };
+      recorder.onerror = (event: Event) => {
+        const message = (event as unknown as { error?: DOMException }).error?.message;
+        setError(message ?? "MediaRecorder error");
       };
       recorder.start(CHUNK_TIMESLICE_MS);
       recorderRef.current = recorder;
@@ -48,8 +60,15 @@ export function useChannelRecorder(
     }
   }, [channel, getStream, chunkIndexTracker]);
 
-  const stop = useCallback(() => {
-    recorderRef.current?.stop();
+  const stop = useCallback(async () => {
+    const recorder = recorderRef.current;
+    if (recorder) {
+      await new Promise<void>((resolve) => {
+        recorder.addEventListener("stop", () => resolve(), { once: true });
+        recorder.stop();
+      });
+    }
+    await lastChunkSentRef.current;
     recorderRef.current = null;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;

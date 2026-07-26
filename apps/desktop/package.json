@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "build:unpack": "electron-vite build && electron-builder --dir",
-    "build:mac": "electron-vite build && electron-builder --mac",
-    "build:win": "electron-vite build && electron-builder --win",
-    "build:linux": "electron-vite build && electron-builder --linux",
+    "build:unpack": "node scripts/package.mjs --dir",
+    "build:mac": "node scripts/package.mjs --mac",
+    "build:win": "node scripts/package.mjs --win",
+    "build:linux": "node scripts/package.mjs --linux",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint src --ext .ts,.tsx",
     "test": "vitest run --passWithNoTests"

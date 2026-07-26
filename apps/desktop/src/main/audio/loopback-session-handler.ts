@@ -20,12 +20,21 @@ export function registerLoopbackSessionHandler(): void {
     desktopCapturer
       .getSources({ types: ["screen"] })
       .then((sources) => {
+        // eslint-disable-next-line no-console -- temporary M1 spike diagnostics
+        console.log(
+          "[spike] desktopCapturer.getSources() resolved:",
+          sources.map((s) => ({ id: s.id, name: s.name })),
+        );
         if (sources.length === 0) {
-          callback({});
+          callback({ audio: "loopback" });
           return;
         }
         callback({ video: sources[0], audio: "loopback" });
       })
-      .catch(() => callback({}));
+      .catch((err) => {
+        // eslint-disable-next-line no-console -- temporary M1 spike diagnostics
+        console.error("[spike] desktopCapturer.getSources() rejected:", err);
+        callback({ audio: "loopback" });
+      });
   });
 }

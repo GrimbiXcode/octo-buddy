@@ -10,6 +10,7 @@ build/Icon*
 # electron-builder output
 apps/desktop/dist/
 apps/desktop/out/
+apps/desktop/.deploy/
 
 # Octo Buddy user data (never commit real recordings)
 recordings/

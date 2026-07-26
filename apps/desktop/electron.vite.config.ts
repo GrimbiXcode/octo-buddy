@@ -7,7 +7,10 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
   },
   preload: {
-    plugins: [externalizeDepsPlugin()],
+    // sandboxed preload scripts (webPreferences.sandbox: true, see main/window.ts)
+    // run in a restricted context that can't require() externalized node_modules,
+    // so @electron-toolkit/preload must be bundled into the preload output instead.
+    plugins: [externalizeDepsPlugin({ exclude: ["@electron-toolkit/preload"] })],
   },
   renderer: {
     resolve: {
