@@ -1,5 +1,5 @@
 import type { ElectronAPI } from "@electron-toolkit/preload";
-import type { Project, Settings, Skill } from "@octo-buddy/shared";
+import type { AudioChannel, Project, Settings, Skill } from "@octo-buddy/shared";
 
 declare global {
   interface Window {
@@ -8,8 +8,8 @@ declare global {
       appVersion: string;
       audioSpike: {
         start: () => Promise<{ folderPath: string }>;
-        chunk: (data: ArrayBuffer) => Promise<void>;
-        stop: () => Promise<{ folderPath: string; micPath: string }>;
+        chunk: (channel: AudioChannel, data: ArrayBuffer) => Promise<void>;
+        stop: () => Promise<{ folderPath: string; micPath: string; systemPath: string }>;
       };
       project: {
         create: (input: { name: string; color: string | null }) => Promise<Project>;

@@ -1,14 +1,14 @@
 import { contextBridge, ipcRenderer } from "electron";
 import { electronAPI } from "@electron-toolkit/preload";
-import type { Project, Settings, Skill } from "@octo-buddy/shared";
+import type { AudioChannel, Project, Settings, Skill } from "@octo-buddy/shared";
 
 const api = {
   appVersion: process.env.npm_package_version ?? "0.1.0",
   audioSpike: {
     start: (): Promise<{ folderPath: string }> => ipcRenderer.invoke("audio-spike:start"),
-    chunk: (data: ArrayBuffer): Promise<void> =>
-      ipcRenderer.invoke("audio-spike:chunk", { data }),
-    stop: (): Promise<{ folderPath: string; micPath: string }> =>
+    chunk: (channel: AudioChannel, data: ArrayBuffer): Promise<void> =>
+      ipcRenderer.invoke("audio-spike:chunk", { channel, data }),
+    stop: (): Promise<{ folderPath: string; micPath: string; systemPath: string }> =>
       ipcRenderer.invoke("audio-spike:stop"),
   },
   project: {

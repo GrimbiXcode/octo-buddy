@@ -45,7 +45,7 @@ export function useChannelRecorder(
         lastChunkSentRef.current = lastChunkSentRef.current.then(async () => {
           const data = await event.data.arrayBuffer();
           chunkIndexTracker.next(channel);
-          await window.api.audioSpike.chunk(data);
+          await window.api.audioSpike.chunk(channel, data);
         });
       };
       recorder.onerror = (event: Event) => {
