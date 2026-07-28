@@ -2,6 +2,10 @@ import { app, BrowserWindow } from "electron";
 import { electronApp, optimizer } from "@electron-toolkit/utils";
 import { createMainWindow } from "./window.js";
 import { registerAudioSpikeIpc } from "./ipc/audio-spike.ipc.js";
+import { createAppDatabase } from "./db/index.js";
+import { registerProjectIpc } from "./ipc/project.ipc.js";
+import { registerSkillIpc } from "./ipc/skill.ipc.js";
+import { registerSettingsIpc } from "./ipc/settings.ipc.js";
 
 // System-audio-loopback capture (registerLoopbackSessionHandler in
 // audio/loopback-session-handler.ts, plus the MacLoopbackAudioForScreenShare/
@@ -17,6 +21,10 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window);
   });
 
+  const db = createAppDatabase();
+  registerProjectIpc(db);
+  registerSkillIpc(db);
+  registerSettingsIpc(db);
   registerAudioSpikeIpc();
 
   createMainWindow();
